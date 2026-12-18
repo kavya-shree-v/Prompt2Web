@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt2Web — AI Website Creative Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+:root{
+  --bg:#08040d; --panel:rgba(30,14,32,.58); --line:rgba(255,255,255,.08);
+  --text:#f4f5ff; --mut:#c0a4bd; --a:#ff4d8d; --b:#ffb04d; --c:#7c5cff; --ok:#4ade9f;--d:#7c5cff;
+  --grad:linear-gradient(120deg,var(--a),var(--b));
+}
+*{box-sizing:border-box}
+body.studio-page{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Inter,system-ui,sans-serif;min-height:100vh;position:relative;overflow-x:hidden}
+/* aurora + grid background */
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden}
+.aurora i{position:absolute;border-radius:50%;filter:blur(110px);opacity:.5;animation:drift 22s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:560px;height:560px;background:#ff4d8d;top:-180px;left:-120px}
+.aurora i:nth-child(2){width:480px;height:480px;background:#ff8a3d;top:10%;right:-140px;animation-delay:-8s}
+.aurora i:nth-child(3){width:420px;height:420px;background:#7c5cff;bottom:-160px;left:35%;opacity:.28;animation-delay:-14s}
+@keyframes drift{to{transform:translate(70px,50px) scale(1.12)}}
+body:before{content:"";position:fixed;inset:0;z-index:-1;opacity:.5;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 70%);mask-image:radial-gradient(ellipse at 50% 0,#000,transparent 70%)}
+h1,h2,h3{font-family:'Bricolage Grotesque',Inter,sans-serif}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+
+/* topbar */
+.studio-topbar{position:sticky;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50;
+  background:rgba(8,4,13,.6);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.studio-brand{display:flex;align-items:center;gap:12px}
+.studio-mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--grad);font-weight:900;box-shadow:0 0 0 1px #ffffff30 inset,0 8px 30px -6px var(--a)}
+.studio-brand-name{font:800 18px 'Bricolage Grotesque';letter-spacing:-.03em;line-height:1.1}
+.studio-brand-sub{color:var(--mut);font-size:11px}
+.local-ai{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#ffffff08;padding:7px 14px;border-radius:99px;font-size:12px;color:#f0d9e6}
+.local-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #4ade9f99;animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px #4ade9f00}100%{box-shadow:0 0 0 0 #4ade9f00}}
+
+/* layout */
+.studio-shell{width:min(1520px,94%);margin:0 auto;padding:44px 0 40px}
+.studio-intro{margin-bottom:30px;max-width:760px}
+.studio-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#ffc2d6;border:1px solid #ff4d8d44;background:#ff4d8d14;padding:5px 13px;border-radius:99px}
+.studio-title{font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:-.045em;margin:16px 0 12px;font-weight:800}
+.studio-title span{background:linear-gradient(100deg,#b9a7ff,var(--b) 55%,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.studio-subtitle{color:var(--mut);margin:0;font-size:16px;max-width:560px}
+.studio-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+.studio-card{border:1px solid var(--line);background:var(--panel);border-radius:24px;backdrop-filter:blur(22px);box-shadow:0 30px 80px -30px #000c,0 1px 0 #ffffff12 inset}
+.create-card{padding:24px;position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:30px}.cc-right .suggest-title{margin-top:0}
+.card-label{font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.04em;margin-bottom:10px;display:block}
+
+/* prompt box with gradient border */
+.prompt-wrap{position:relative;border-radius:18px;padding:14px;background:#0e0813;border:1px solid transparent;
+  background:linear-gradient(#0e0813,#0e0813) padding-box,linear-gradient(135deg,#ff4d8d66,#ffb04d33,#7c5cff33) border-box;transition:.25s}
+.prompt-wrap:focus-within{background:linear-gradient(#0e0813,#0e0813) padding-box,var(--grad) border-box;box-shadow:0 0 40px -10px var(--a)}
+#prompt{width:100%;min-height:150px;resize:vertical;border:0!important;outline:0!important;background:transparent!important;color:#f8faff!important;font:15px/1.7 Inter,sans-serif;box-shadow:none!important}
+#prompt::placeholder{color:#8a6f8e}
+.prompt-footer{display:flex;justify-content:space-between;color:#8a6f8e;font-size:11px;padding-top:6px;border-top:1px dashed var(--line);margin-top:6px}
+.prompt-footer kbd{font:10px Inter;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:#ffffff0a}
+
+.generate-main{width:100%;margin-top:14px;border:0;border-radius:15px;padding:15px 18px;color:#fff;font:700 15px Inter;cursor:pointer;position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#ff4d8d,#ff8a3d,#7c5cff,#ff4d8d);box-shadow:0 14px 34px -12px var(--a);transition:.2s}
+.generate-main:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.generate-main:hover:before{transform:translateX(120%)}
+.generate-main:hover{transform:translateY(-2px)}
+.generate-main:disabled{opacity:.7;cursor:wait;transform:none}
+
+.suggest-title{display:flex;justify-content:space-between;align-items:center;margin:24px 0 10px}
+.suggest-title strong{font-size:12px}.suggest-title span{font-size:11px;color:#8a6f8e}
+.suggestions{display:flex;flex-wrap:wrap;gap:8px}
+.suggestion{border:1px solid var(--line);background:#ffffff07;color:#f0d9e6;border-radius:99px;padding:7px 13px;font:500 12px Inter;cursor:pointer;transition:.2s}
+.suggestion:hover{border-color:#ff4d8d88;background:#ff4d8d1f;color:#fff;transform:translateY(-2px)}
+.studio-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.secondary-btn{border:1px solid var(--line);background:#ffffff07;color:#f0d9e6;border-radius:13px;padding:11px;font:600 12px Inter;cursor:pointer;transition:.2s}
+.secondary-btn:hover{background:#ffffff12;color:#fff}.secondary-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* progress */
+.progress-panel{display:none;margin-top:16px;padding:16px;border-radius:16px;background:#ffffff06;border:1px solid var(--line)}
+.progress-panel.active{display:block;animation:rise .4s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.progress-heading{display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px;color:#e0e3fa;font-weight:500}
+.progress-bar{height:6px;background:#2a1630;border-radius:99px;overflow:hidden}
+.progress-fill{width:8%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--b),var(--c));background-size:200% 100%;animation:flow 2s linear infinite;transition:width .5s}
+@keyframes flow{to{background-position:-200% 0}}
+.progress-steps{display:grid;gap:8px;margin-top:14px}
+.progress-step{font-size:12px;color:#8a6f8e;display:flex;gap:9px;align-items:center;transition:.3s}
+.progress-step:before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid #5a3a60;flex:none}
+.progress-step.active{color:#ffe3d0}.progress-step.active:before{border-color:var(--a);background:var(--a);box-shadow:0 0 12px var(--a)}
+.progress-step.done{color:#8ee9bd}.progress-step.done:before{border-color:var(--ok);background:var(--ok)}
+
+/* preview */
+.preview-card{min-width:0;overflow:hidden}
+.preview-toolbar{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.preview-title{display:flex;align-items:center;gap:10px}.preview-title strong{font:700 14px 'Bricolage Grotesque'}
+.preview-status{font-size:11px;color:#8ee9bd;border:1px solid #4ade9f33;background:#4ade9f10;padding:4px 10px;border-radius:99px}
+.device-switcher{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;background:#00000040}
+.device-btn{border:0;background:transparent;color:#b394ad;border-radius:9px;padding:7px 12px;font:500 12px Inter;cursor:pointer;transition:.2s}
+.device-btn.active{background:#4a1f45;color:#fff;box-shadow:0 2px 10px #0006}
+.toolbar-right{display:flex;gap:6px}
+.icon-btn{border:1px solid var(--line);background:#ffffff07;color:#e2c6dc;border-radius:10px;padding:7px 11px;cursor:pointer;transition:.2s}
+.icon-btn:hover{color:#fff;background:#ffffff14}
+.preview-stage{min-height:700px;padding:26px;display:flex;justify-content:center;align-items:center;overflow:auto;
+  background:radial-gradient(circle at 50% 0,#ff4d8d18,transparent 50%),#0b0610}
+.browser-frame{width:100%;height:660px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 40px 100px -20px #000d,0 0 0 1px #ffffff14;transition:width .35s cubic-bezier(.3,.8,.3,1)}
+.browser-bar{height:34px;background:#eceffa;display:flex;align-items:center;gap:6px;padding:0 13px}
+.browser-dot{width:8px;height:8px;border-radius:50%;background:#c8cde6}
+.browser-dot:nth-child(1){background:#ff6b6b}.browser-dot:nth-child(2){background:#ffd166}.browser-dot:nth-child(3){background:#4ade9f}
+.browser-url{margin-left:10px;height:20px;flex:1;max-width:340px;border-radius:99px;background:#dde1f1}
+#previewFrame{width:100%;height:calc(100% - 34px);border:0;display:block;background:#fff}
+
+/* empty + loading states */
+.empty-state{text-align:center;max-width:440px;padding:36px}
+.empty-orb{width:84px;height:84px;margin:0 auto 20px;border-radius:26px;display:grid;place-items:center;font-size:34px;
+  background:linear-gradient(135deg,#ff4d8d2e,#ffb04d1f);border:1px solid #ff4d8d44;box-shadow:0 20px 60px -15px var(--a);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.empty-state h3{margin:0 0 8px;font-size:22px;letter-spacing:-.02em}.empty-state p{margin:0;color:var(--mut);line-height:1.65}
+.skeleton{width:min(560px,100%);position:relative;border-radius:16px;overflow:hidden;background:#170c1d;border:1px solid var(--line);padding:22px;text-align:left}
+.skeleton div{border-radius:9px;background:#2a1630;margin-bottom:12px}
+.skeleton:after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--b);box-shadow:0 0 24px 6px #ffb04daa;animation:scan 2.2s ease-in-out infinite}
+@keyframes scan{0%{top:0}50%{top:100%}100%{top:0}}
+
+.result-bar{display:none;border-top:1px solid var(--line);padding:13px 16px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.result-bar.visible{display:flex;animation:rise .4s}
+.result-info{display:flex;align-items:center;gap:10px;color:#d6bcd0;font-size:12px}
+.result-check{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:#4ade9f1a;color:#8ee9bd}
+.result-buttons{display:flex;gap:8px}
+.export-btn{border:1px solid var(--line);background:#ffffff0a;color:#fff;border-radius:11px;padding:9px 14px;font:600 12px Inter;cursor:pointer;transition:.2s}
+.export-btn.primary{background:#fff;color:#0b0d24;border-color:#fff}.export-btn:hover{transform:translateY(-1px)}
+.studio-footer{text-align:center;color:#4d5478;font-size:12px;padding:28px 0 0}
+
+@media(max-width:950px){.create-card{grid-template-columns:1fr;gap:0}.preview-stage{min-height:540px}}
+@media(max-width:600px){.studio-topbar{padding:0 16px}.studio-brand-sub,.local-ai span:not(.local-dot){font-size:11px}.studio-shell{padding-top:28px}.preview-stage{padding:10px}.browser-frame{height:540px}.device-btn{padding:7px 8px}}
+
+/* ===== MOVING COLOUR LAYER ===== */
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes gshift{to{background-position:300% 0}}
+@keyframes spin{to{--ang:360deg}}
+.studio-title span{background:linear-gradient(100deg,#ff4d8d,#ffb04d,#7c5cff,#ff4d8d);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gshift 7s linear infinite}
+.generate-main,.studio-mark{background-size:300% 100%!important;animation:gshift 6s linear infinite}
+.studio-mark{background:linear-gradient(120deg,#ff4d8d,#ffb04d,#7c5cff,#ff4d8d)}
+.progress-fill{background:linear-gradient(90deg,#ff4d8d,#ffb04d,#7c5cff,#ff4d8d);background-size:300% 100%;animation:gshift 2.5s linear infinite}
+.prompt-wrap:focus-within{background:linear-gradient(#0e0813,#0e0813) padding-box,conic-gradient(from var(--ang),#ff4d8d,#ffb04d,#7c5cff,#ff4d8d) border-box;animation:spin 4s linear infinite;box-shadow:0 0 50px -12px #ff4d8d}
+.studio-topbar{border-bottom:0}
+.studio-topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:linear-gradient(90deg,transparent,#ff4d8d,#ffb04d,#7c5cff,transparent);background-size:300% 100%;animation:gshift 5s linear infinite}
+.aurora i{opacity:.55;animation-duration:14s}
+.aurora i:nth-child(4){width:380px;height:380px;background:#ff8a3d;top:45%;left:8%;opacity:.3;animation-delay:-5s}
+.studio-kicker{background:linear-gradient(90deg,#ff4d8d1a,#ffb04d1a);border-color:#ff4d8d55}
+.suggestion:nth-child(3n+1):hover{border-color:#ff4d8d}.suggestion:nth-child(3n+2):hover{border-color:#ffb04d}.suggestion:nth-child(3n):hover{border-color:#7c5cff}
+.cursor-glow{position:fixed;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:-1;left:0;top:0;background:radial-gradient(circle,#ff4d8d33,transparent 65%);transform:translate(-50%,-50%);transition:left .35s ease-out,top .35s ease-out}
+.empty-orb{background:linear-gradient(135deg,#ff4d8d33,#ffb04d22);border-color:#ff4d8d66}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+
+<body class="studio-page">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="cursor-glow" id="cg" aria-hidden="true"></div>
+
+<header class="studio-topbar">
+  <div class="studio-brand">
+    <div class="studio-mark">✦</div>
+    <div><div class="studio-brand-name">Prompt2Web</div><div class="studio-brand-sub">AI Website Creative Studio</div></div>
+  </div>
+  <div class="local-ai"><span class="local-dot"></span><span>Local AI · Ollama</span></div>
+</header>
+
+<main class="studio-shell">
+  <div class="studio-intro">
+    <span class="studio-kicker">✦ Create without code</span>
+    <h1 class="studio-title">Turn an idea into <span>a real website.</span></h1>
+    <p class="studio-subtitle">Describe what you imagine. Prompt2Web plans the structure, writes the content and designs the interface for you.</p>
+  </div>
+
+  <div class="studio-grid">
+    <!-- CREATE PANEL -->
+    <section class="studio-card create-card">
+      <div class="cc-left">
+      <label class="card-label" for="prompt">What are you building?</label>
+      <div class="prompt-wrap">
+        <textarea id="prompt" placeholder="Create a premium South Indian restaurant website with a beautiful hero, signature dishes, menu, gallery and table reservations..."></textarea>
+        <div class="prompt-footer"><span id="charCount">0 characters</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to generate</span></div>
+      </div>
+      <button id="generateBtn" class="generate-main">✨ Generate Website</button>
+      </div>
+
+      <div class="cc-right">
+      <div class="suggest-title"><strong>Try an idea</strong><span>Click to fill</span></div>
+      <div class="suggestions">
+        <button class="suggestion" data-prompt="Create a premium modern restaurant website with a beautiful hero, signature dishes, menu, gallery, testimonials and table reservations.">🍽 Restaurant</button>
+        <button class="suggestion" data-prompt="Create a modern personal portfolio website for a CSE AI/ML student with About, Skills, Projects, Certifications and Contact sections.">💼 Portfolio</button>
+        <button class="suggestion" data-prompt="Create a stylish fashion e-commerce website with products, categories, product cards, cart and checkout experience.">🛍 Store</button>
+        <button class="suggestion" data-prompt="Create a premium travel website with destinations, tour packages, experiences, traveller details and booking flow.">✈️ Travel</button>
+        <button class="suggestion" data-prompt="Create a modern SaaS landing page with features, pricing, testimonials, FAQ and a strong signup call-to-action.">⚡ SaaS</button>
+        <button class="suggestion" data-prompt="Create a modern fitness website with training programs, coaches, membership plans, testimonials and enrollment.">🏋️ Fitness</button>
+      </div>
+
+      <div id="progressPanel" class="progress-panel">
+        <div class="progress-heading"><span id="progressText">Understanding your idea...</span><span id="progressPercent">8%</span></div>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <div class="progress-steps" id="steps"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- PREVIEW PANEL -->
+    <section class="studio-card preview-card">
+      <div class="preview-toolbar">
+        <div class="preview-title"><strong>Live Preview</strong><span id="previewStatus" class="preview-status">● Ready</span></div>
+        <div class="device-switcher">
+          <button class="device-btn active" data-device="desktop">🖥 Desktop</button>
+          <button class="device-btn" data-device="tablet">▣ Tablet</button>
+          <button class="device-btn" data-device="mobile">📱 Mobile</button>
+        </div>
+        <div class="toolbar-right">
+          <button id="refreshBtn" class="icon-btn" title="Refresh preview" aria-label="Refresh preview">↻</button>
+          <button id="fullscreenBtn" class="icon-btn" title="Fullscreen preview" aria-label="Fullscreen preview">⛶</button>
+        </div>
+      </div>
+
+      <div id="previewStage" class="preview-stage">
+        <div id="emptyState" class="empty-state">
+          <div class="empty-orb">✦</div>
+          <h3>Your website starts here</h3>
+          <p>Describe your idea on the left and your local AI will turn it into a responsive website.</p>
+        </div>
+        <div id="browserFrame" class="browser-frame" style="display:none;">
+          <div class="browser-bar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-url"></span></div>
+          <iframe id="previewFrame" title="Generated website preview" sandbox="allow-scripts allow-forms"></iframe>
+        </div>
+      </div>
+
+      <div id="resultBar" class="result-bar">
+        <div class="result-info"><span class="result-check">✓</span><span id="resultMessage">Website generated and checked.</span></div>
+        <div class="result-buttons">
+          <button id="copyBtn" class="export-btn">⧉ Copy HTML</button>
+          <button id="newTabBtn" class="export-btn">↗ Open in tab</button>
+          <button id="downloadBtn" class="export-btn primary">↓ Download HTML</button>
+        </div>
+      </div>
+
+
+    </section>
+  </div>
+
+  <div class="studio-footer">Prompt2Web · Powered by local AI · No paid API required</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const cg=$('cg');window.addEventListener('pointermove',e=>{cg.style.left=e.clientX+'px';cg.style.top=e.clientY+'px'});
+const generateBtn=$("generateBtn"), downloadBtn=$("downloadBtn"), 
+      promptInput=$("prompt"), charCount=$("charCount"), previewFrame=$("previewFrame"), browserFrame=$("browserFrame"),
+      emptyState=$("emptyState"), previewStatus=$("previewStatus"), resultBar=$("resultBar"), resultMessage=$("resultMessage"),
+      progressPanel=$("progressPanel"), progressFill=$("progressFill"), progressPercent=$("progressPercent"), progressText=$("progressText");
+
+let generatedHTML = "", progressTimer = null;
+
+const STEPS = ["Understanding your idea","Planning the structure","Creating the content","Designing the interface","Running quality checks"];
+$("steps").innerHTML = STEPS.map((s,i)=>`<div class="progress-step" id="step${i+1}">${s}</div>`).join("");
+
+/* rotating placeholder ideas */
+const IDEAS = [
+  "Create a premium South Indian restaurant website with a beautiful hero, signature dishes, menu, gallery and table reservations...",
+  "Create a portfolio for a wedding photographer with a full-screen gallery and booking form...",
+  "Create a landing page for a study app with features, pricing and a signup form...",
+  "Create a website for a coaching institute with courses, faculty, results and enquiry form..."
+];
+let ideaIndex = 0;
+setInterval(()=>{ if(!promptInput.value && document.activeElement!==promptInput){ ideaIndex=(ideaIndex+1)%IDEAS.length; promptInput.placeholder=IDEAS[ideaIndex]; } }, 4000);
+
+promptInput.addEventListener("input", () => { charCount.textContent = `${promptInput.value.length} characters`; });
+document.querySelectorAll(".suggestion").forEach(b => b.addEventListener("click", () => {
+  promptInput.value = b.dataset.prompt; promptInput.dispatchEvent(new Event("input")); promptInput.focus();
+}));
+
+function setProgress(percent, text, activeStep){
+  progressFill.style.width = percent + "%";
+  progressPercent.textContent = percent + "%";
+  progressText.textContent = text;
+  for(let i=1;i<=5;i++){
+    $("step"+i).className = "progress-step" + (i<activeStep ? " done" : i===activeStep ? " active" : "");
+  }
+}
+function startProgress(){
+  progressPanel.classList.add("active");
+  const stages=[[22,"Planning the structure..."],[42,"Creating the content..."],[66,"Designing the interface..."],[82,"Running quality checks..."]];
+  let stage=1; setProgress(8,"Understanding your idea...",1);
+  clearInterval(progressTimer);
+  progressTimer=setInterval(()=>{
+    stage++; const c=stages[stage-2]; if(c) setProgress(c[0],c[1],stage);
+    if(stage>=5) clearInterval(progressTimer);
+  },900);
+}
+function finishProgress(){ clearInterval(progressTimer); setProgress(100,"Website ready!",6); }
+
+function showLoading(){
+  emptyState.style.display="block";
+  browserFrame.style.display="none";
+  emptyState.innerHTML=`
+    <div class="skeleton" aria-hidden="true">
+      <div style="height:22px"></div><div style="height:64px;width:70%;margin-top:26px"></div>
+      <div style="height:14px;width:48%"></div><div style="height:38px;width:26%;margin-top:14px"></div>
+      <div style="height:110px;margin-top:22px"></div>
+    </div>
+    <h3 style="margin-top:22px">Building your website...</h3>
+    <p>Your local AI is turning your idea into a real interface.</p>`;
+}
+
+generateBtn.addEventListener("click", generateWebsite);
+promptInput.addEventListener("keydown", e => { if((e.ctrlKey||e.metaKey) && e.key==="Enter") generateWebsite(); });
+
+async function generateWebsite(){
+  const prompt = promptInput.value.trim();
+  if(!prompt){ promptInput.focus(); return; }
+
+  generateBtn.disabled=true; generateBtn.textContent="✨ Building...";
+  resultBar.classList.remove("visible");
+  previewStatus.textContent="● Generating"; previewStatus.style.color="#ffd0a0";
+  showLoading(); startProgress();
+  $('previewStage').scrollIntoView({behavior:'smooth',block:'center'});
+
+  try{
+    const response = await fetch("/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+    const data = await response.json();
+    if(!response.ok || data.error) throw new Error(data.error || "Website generation failed.");
+
+    generatedHTML = data.html || "";
+    previewFrame.srcdoc = generatedHTML;
+    emptyState.style.display="none"; browserFrame.style.display="block";
+    finishProgress();
+
+    previewStatus.textContent="● Ready"; previewStatus.style.color="#8ee9bd";
+    resultMessage.textContent = data.valid===false ? "Website generated with validation warnings." : "Website generated and checked.";
+    resultBar.classList.add("visible");
+  }catch(error){
+    clearInterval(progressTimer); progressPanel.classList.remove("active");
+    emptyState.style.display="block"; browserFrame.style.display="none";
+    emptyState.innerHTML=`<div class="empty-orb">!</div><h3>Generation failed</h3><p>${escapeHTML(error.message)}</p>`;
+    previewStatus.textContent="● Error"; previewStatus.style.color="#fca5a5";
+  }finally{
+    generateBtn.disabled=false; generateBtn.textContent="✨ Generate Website";
+  }
+}
+
+function escapeHTML(v){ const d=document.createElement("div"); d.textContent=v; return d.innerHTML; }
+
+/* device preview */
+document.querySelectorAll(".device-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".device-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+  browserFrame.style.width = {desktop:"100%",tablet:"768px",mobile:"390px"}[b.dataset.device];
+}));
+$("refreshBtn").addEventListener("click",()=>{ if(generatedHTML) previewFrame.srcdoc=generatedHTML; });
+$("fullscreenBtn").addEventListener("click",()=>{ if(browserFrame.requestFullscreen) browserFrame.requestFullscreen(); });
+
+/* export */
+downloadBtn.addEventListener("click",()=>{
+  if(!generatedHTML) return;
+  const url=URL.createObjectURL(new Blob([generatedHTML],{type:"text/html"}));
+  const a=document.createElement("a"); a.href=url; a.download="prompt2web-website.html";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+$("copyBtn").addEventListener("click",async()=>{
+  if(!generatedHTML) return;
+  try{ await navigator.clipboard.writeText(generatedHTML); $("copyBtn").textContent="✓ Copied"; }
+  catch{ $("copyBtn").textContent="Copy failed"; }
+  setTimeout(()=>$("copyBtn").textContent="⧉ Copy HTML",1800);
+});
+$("newTabBtn").addEventListener("click",()=>{
+  if(!generatedHTML) return;
+  window.open(URL.createObjectURL(new Blob([generatedHTML],{type:"text/html"})),"_blank");
+});
+
+</script>
+</body>
+</html>
